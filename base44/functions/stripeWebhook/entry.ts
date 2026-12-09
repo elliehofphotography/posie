@@ -4,24 +4,43 @@ import Stripe from 'npm:stripe@14.21.0';
 const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY"));
 
 Deno.serve(async (req) => {
+  const body = await req.text();
+  const signature = req.headers.get('stripe-signature');
+  const webhookSecret = Deno.env.get("STRIPE_WEBHOOK_SECRET");
+
+  // Every call must carry a valid Stripe signature — never trust an unsigned body.
+  if (!webhookSecret || !signature) {
+    console.error('Webhook rejected: missing stripe-signature header or signing secret');
+    return Response.json({ error: 'Missing signature' }, { status: 400 });
+  }
+
+  let event;
+  try {
+    event = await stripe.webhooks.constructEventAsync(body, signature, webhookSecret);
+  } catch (error) {
+    console.error('Webhook signature verification failed:', error.message);
+    return Response.json({ error: 'Invalid signature' }, { status: 400 });
+  }
+
   try {
     const base44 = createClientFromRequest(req);
-    const body = await req.text();
-    const signature = req.headers.get('stripe-signature');
-    const webhookSecret = Deno.env.get("STRIPE_WEBHOOK_SECRET");
-
-    let event;
-    if (webhookSecret && signature) {
-      event = await stripe.webhooks.constructEventAsync(body, signature, webhookSecret);
-    } else {
-      event = JSON.parse(body);
-    }
 
     const type = event.type;
     const obj = event.data.object;
 
+    // Base44 merchant self-test charge — not a customer order
+    if (obj?.metadata?.base44_test_checkout === 'true') {
+      console.log('Skipping Base44 self-test checkout event');
+      return Response.json({ received: true });
+    }
+
+    const checkoutDone =
+      type === 'checkout.session.completed' ||
+      type === 'checkout.session.async_payment_succeeded';
+    const isPaid = obj?.payment_status === 'paid' || obj?.payment_status === 'no_payment_required';
+
     // ── One-time guide purchase ──────────────────────────────────────────────
-    if (type === 'checkout.session.completed' && obj.mode === 'payment') {
+    if (checkoutDone && obj.mode === 'payment' && isPaid) {
       const { listing_id, user_email } = obj.metadata || {};
       if (listing_id && user_email) {
         const existing = await base44.asServiceRole.entities.Purchase.filter({ listing_id, user_email });
@@ -33,7 +52,7 @@ Deno.serve(async (req) => {
     }
 
     // ── Subscription started / renewed ──────────────────────────────────────
-    if (type === 'checkout.session.completed' && obj.mode === 'subscription') {
+    if (checkoutDone && obj.mode === 'subscription' && isPaid) {
       const user_email = obj.metadata?.user_email || obj.customer_email;
       const subscription_id = obj.subscription;
       if (user_email) {

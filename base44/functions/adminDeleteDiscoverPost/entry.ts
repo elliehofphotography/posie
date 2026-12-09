@@ -27,9 +27,13 @@ Deno.serve(async (req) => {
     const affectedPhotos = await base44.asServiceRole.entities.TemplatePhoto.filter({ image_url: imageUrl });
     console.log(`Found ${affectedPhotos.length} TemplatePhoto(s) with this image URL`);
 
-    // Collect unique user emails from affected photos (via created_by)
-    const affectedUserEmails = [...new Set(affectedPhotos.map(p => p.created_by).filter(Boolean))];
-    console.log(`Affected users: ${affectedUserEmails.join(', ')}`);
+    // Collect the owners of the affected photos, then resolve their emails server-side
+    const affectedUserIds = [...new Set(affectedPhotos.map((p) => p.created_by_id).filter(Boolean))];
+    const affectedUsers = affectedUserIds.length > 0
+      ? await base44.asServiceRole.entities.User.filter({ id: { $in: affectedUserIds } })
+      : [];
+    const affectedUserEmails = affectedUsers.map((u) => u.email).filter(Boolean);
+    console.log(`Affected users: ${affectedUserIds.length}`);
 
     // Also notify users who favorited this post
     const favorites = await base44.asServiceRole.entities.DiscoverFavorite.filter({ post_id: postId });

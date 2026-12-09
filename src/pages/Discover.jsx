@@ -59,7 +59,7 @@ export default function Discover() {
   const favoritedPostIds = new Set(favorites.map((f) => f.post_id));
 
   const createMutation = useMutation({
-    mutationFn: (data) => base44.entities.DiscoverPost.create({ ...data, status: 'pending' }),
+    mutationFn: (data) => base44.entities.DiscoverPost.create({ ...data, status: 'pending', owner_name: authUser?.full_name || '' }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['discover_posts'] });
       setShowAdd(false);
@@ -79,12 +79,8 @@ export default function Discover() {
   });
 
   const notifyPostCreator = async (post) => {
-    if (!post.created_by || post.created_by === user?.email) return;
-    await base44.entities.Notification.create({
-      user_email: post.created_by,
-      message: `🎉 Someone saved your photo! Thank you for inspiring our community.`,
-      image_url: post.image_url
-    });
+    if (!post.created_by_id || post.created_by_id === user?.id) return;
+    await base44.functions.invoke('notifyDiscoverSave', { postId: post.id });
   };
 
   const saveToAllPhotosMutation = useMutation({
@@ -250,7 +246,7 @@ export default function Discover() {
         }
 
         {/* Your Creations Section */}
-        <YourCreationsSection posts={userPosts.filter((p) => p.created_by === user?.email)} userEmail={user?.email} />
+        <YourCreationsSection posts={userPosts.filter((p) => p.created_by_id === user?.id)} userEmail={user?.email} />
 
         {/* Trending label */}
         <div className="flex items-center gap-2 px-5 mb-4">

@@ -85,6 +85,10 @@
       ],
       "default": "pending",
       "description": "Moderation status \u2014 only approved posts appear in Discover"
+    },
+    "owner_name": {
+      "type": "string",
+      "description": "Display name of the member who submitted the post, stored when it is created"
     }
   },
   "required": [

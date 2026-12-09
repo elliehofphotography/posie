@@ -114,7 +114,9 @@ export default function AdminDiscover() {
               {post.description && (
                 <p className="font-dm text-xs text-muted-foreground leading-relaxed">{post.description}</p>
               )}
-              <p className="font-dm text-[10px] text-muted-foreground">Submitted by: {post.created_by}</p>
+              {post.owner_name && (
+                <p className="font-dm text-[10px] text-muted-foreground">Submitted by: {post.owner_name}</p>
+              )}
 
               {/* Actions */}
               {post.status !== 'approved' && (
