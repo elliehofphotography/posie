@@ -256,7 +256,7 @@ export default function Home() {
 
           <div className="flex items-start justify-between mb-1">
             <div>
-              <h1 className="text-4xl font-light uppercase tracking-widest [font-family:'Vollkorn',_serif] italic" style={{ color: 'hsl(224 52% 28%)' }}>Your Collection</h1>
+              <h1 className="text-4xl font-light uppercase tracking-widest italic [font-family:'Instrument_Serif',_serif]" style={{ color: 'hsl(224 52% 28%)' }}>Your Collection</h1>
             </div>
             <div className="flex items-center gap-2 mt-2">
               {templates.length > 0 &&
