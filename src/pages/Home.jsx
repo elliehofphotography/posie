@@ -15,8 +15,8 @@ import AddPhotoToGalleryFlow from '../components/photos/AddPhotoToGalleryFlow';
 import { isPro, canCreateGallery, FREE_GALLERY_LIMIT } from '../lib/subscription';
 
 function GalleryGrid({ templates, search, onClearSearch, onDelete, onRename, onChangeCover, onDuplicate, selectMode, selected, onToggle }) {
-  const galleries = templates.filter(t => t.template_type !== 'shot_list');
-  const filtered = galleries.filter(t => t.name.toLowerCase().includes(search.toLowerCase()));
+  const galleries = templates.filter((t) => t.template_type !== 'shot_list');
+  const filtered = galleries.filter((t) => t.name.toLowerCase().includes(search.toLowerCase()));
 
   if (search && filtered.length === 0) return (
     <div className="flex flex-col items-center justify-center py-8 text-center">
@@ -27,21 +27,21 @@ function GalleryGrid({ templates, search, onClearSearch, onDelete, onRename, onC
   return (
     <div className="grid grid-cols-2 gap-3">
       {filtered.map((t) => selectMode ?
-        <SelectableTemplateCard key={t.id} template={t} selected={selected.includes(t.id)} onToggle={onToggle} onDelete={onDelete} onRename={onRename} /> :
-        <TemplateCard key={t.id} template={t} onDelete={onDelete} onRename={onRename} onChangeCover={onChangeCover} onDuplicate={onDuplicate} />
+      <SelectableTemplateCard key={t.id} template={t} selected={selected.includes(t.id)} onToggle={onToggle} onDelete={onDelete} onRename={onRename} /> :
+      <TemplateCard key={t.id} template={t} onDelete={onDelete} onRename={onRename} onChangeCover={onChangeCover} onDuplicate={onDuplicate} />
       )}
     </div>);
 }
 
 function ShotListGrid({ templates, search, onDelete, onRename, selectMode, selected, onToggle }) {
-  const shotLists = templates.filter(t => t.template_type === 'shot_list');
-  const filtered = shotLists.filter(t => t.name.toLowerCase().includes(search.toLowerCase()));
+  const shotLists = templates.filter((t) => t.template_type === 'shot_list');
+  const filtered = shotLists.filter((t) => t.name.toLowerCase().includes(search.toLowerCase()));
   if (filtered.length === 0) return null;
   return (
     <div className="space-y-2">
       {filtered.map((t) => selectMode ?
-        <SelectableTemplateCard key={t.id} template={t} selected={selected.includes(t.id)} onToggle={onToggle} onDelete={onDelete} onRename={onRename} /> :
-        <ShotListCard key={t.id} template={t} onDelete={onDelete} onRename={onRename} />
+      <SelectableTemplateCard key={t.id} template={t} selected={selected.includes(t.id)} onToggle={onToggle} onDelete={onDelete} onRename={onRename} /> :
+      <ShotListCard key={t.id} template={t} onDelete={onDelete} onRename={onRename} />
       )}
     </div>);
 }
@@ -67,7 +67,7 @@ export default function Home() {
     queryKey: ['my_downloads', user?.email],
     queryFn: () => base44.entities.Download.filter({ user_email: user.email }),
     enabled: !!user?.email,
-    staleTime: 0,
+    staleTime: 0
   });
 
   const downloadedListingIds = downloads.map((d) => d.listing_id);
@@ -145,7 +145,7 @@ export default function Home() {
       queryClient.invalidateQueries({ queryKey: ['templates'] });
       setSelected([]);
       setSelectMode(false);
-    },
+    }
   });
 
   const handleDeleteSelected = () => deleteSelectedMutation.mutate(selected);
@@ -170,13 +170,13 @@ export default function Home() {
 
   const renameMutation = useMutation({
     mutationFn: ({ id, data }) => {
-      const template = templates.find(t => t.id === id);
+      const template = templates.find((t) => t.id === id);
       return base44.entities.ShootTemplate.update(id, { ...data, template_type: template?.template_type });
     },
     onMutate: async ({ id, data }) => {
       await queryClient.cancelQueries({ queryKey: ['templates'] });
       const previous = queryClient.getQueryData(['templates']);
-      queryClient.setQueryData(['templates'], (old = []) => old.map(t => t.id === id ? { ...t, ...data } : t));
+      queryClient.setQueryData(['templates'], (old = []) => old.map((t) => t.id === id ? { ...t, ...data } : t));
       return { previous };
     },
     onError: (_err, _vars, ctx) => {
@@ -196,17 +196,17 @@ export default function Home() {
         template_type: template.template_type,
         cover_image: template.cover_image || '',
         photo_count: 0,
-        tags: template.tags || [],
+        tags: template.tags || []
       });
       const photos = await base44.entities.TemplatePhoto.filter({ template_id: template.id }, 'sort_order');
       if (photos.length > 0) {
         await base44.entities.TemplatePhoto.bulkCreate(
-          photos.map(p => ({ ...p, id: undefined, template_id: newTemplate.id }))
+          photos.map((p) => ({ ...p, id: undefined, template_id: newTemplate.id }))
         );
         await base44.entities.ShootTemplate.update(newTemplate.id, { photo_count: photos.length });
       }
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['templates'] }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['templates'] })
   });
 
   const changeCoverMutation = useMutation({
@@ -214,13 +214,13 @@ export default function Home() {
     onMutate: async ({ id, cover_image }) => {
       await queryClient.cancelQueries({ queryKey: ['templates'] });
       const previous = queryClient.getQueryData(['templates']);
-      queryClient.setQueryData(['templates'], (old = []) => old.map(t => t.id === id ? { ...t, cover_image } : t));
+      queryClient.setQueryData(['templates'], (old = []) => old.map((t) => t.id === id ? { ...t, cover_image } : t));
       return { previous };
     },
     onError: (_err, _vars, ctx) => {
       queryClient.setQueryData(['templates'], ctx.previous);
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['templates'] }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['templates'] })
   });
 
   return (
@@ -256,7 +256,7 @@ export default function Home() {
 
           <div className="flex items-start justify-between mb-1">
             <div>
-              <h1 className="text-4xl font-light uppercase tracking-widest" style={{ color: 'hsl(224 52% 28%)' }}>Your Collection</h1>
+              <h1 className="text-4xl font-light uppercase tracking-widest [font-family:'Instrument_Serif',_serif]" style={{ color: 'hsl(224 52% 28%)' }}>Your Collection</h1>
             </div>
             <div className="flex items-center gap-2 mt-2">
               {templates.length > 0 &&
@@ -275,45 +275,45 @@ export default function Home() {
               <div className="relative">
                 <button
                   aria-label="Add"
-                  onClick={() => setShowAddPhotoMenu(v => !v)}
+                  onClick={() => setShowAddPhotoMenu((v) => !v)}
                   className="w-11 h-11 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-md hover:bg-primary/90 transition-colors select-none">
                   <Plus className="w-5 h-5" />
                 </button>
-                {showAddPhotoMenu && (
-                  <>
+                {showAddPhotoMenu &&
+                <>
                     {/* Backdrop */}
                     <div className="fixed inset-0 z-40" onClick={() => setShowAddPhotoMenu(false)} />
                     {/* Menu */}
                     <div className="absolute right-0 top-12 z-50 bg-card border border-border rounded-2xl shadow-xl overflow-hidden w-52">
                       <button
-                        onClick={() => {
-                          setShowAddPhotoMenu(false);
-                          setShowAddPhotoFlow(true);
-                        }}
-                        className="w-full flex items-center gap-3 px-4 py-3 hover:bg-muted transition-colors text-left"
-                      >
+                      onClick={() => {
+                        setShowAddPhotoMenu(false);
+                        setShowAddPhotoFlow(true);
+                      }}
+                      className="w-full flex items-center gap-3 px-4 py-3 hover:bg-muted transition-colors text-left">
+                      
                         <ImageIcon className="w-4 h-4 text-primary shrink-0" />
                         <span className="font-dm text-sm text-foreground">Add Photo</span>
                       </button>
                       <div className="h-px bg-border" />
                       <button
-                        onClick={() => {
-                          setShowAddPhotoMenu(false);
-                          const galleryCount = templates.filter(t => t.template_type !== 'shot_list').length;
-                          if (!canCreateGallery(user, galleryCount)) {
-                            setShowUpgrade(true);
-                          } else {
-                            setShowCreate(true);
-                          }
-                        }}
-                        className="w-full flex items-center gap-3 px-4 py-3 hover:bg-muted transition-colors text-left"
-                      >
+                      onClick={() => {
+                        setShowAddPhotoMenu(false);
+                        const galleryCount = templates.filter((t) => t.template_type !== 'shot_list').length;
+                        if (!canCreateGallery(user, galleryCount)) {
+                          setShowUpgrade(true);
+                        } else {
+                          setShowCreate(true);
+                        }
+                      }}
+                      className="w-full flex items-center gap-3 px-4 py-3 hover:bg-muted transition-colors text-left">
+                      
                         <Plus className="w-4 h-4 text-primary shrink-0" />
                         <span className="font-dm text-sm text-foreground">New Template</span>
                       </button>
                     </div>
                   </>
-                )}
+                }
               </div>
             </div>
           </div>
@@ -376,7 +376,7 @@ export default function Home() {
             </p>
             <button
               onClick={() => {
-                const galleryCount = templates.filter(t => t.template_type !== 'shot_list').length;
+                const galleryCount = templates.filter((t) => t.template_type !== 'shot_list').length;
                 if (!canCreateGallery(user, galleryCount)) {
                   setShowUpgrade(true);
                 } else {
@@ -400,10 +400,10 @@ export default function Home() {
               onDuplicate={(tmpl) => duplicateMutation.mutate(tmpl)}
               selectMode={selectMode}
               selected={selected}
-              onToggle={toggleSelect}
-            />
-            {templates.some(t => t.template_type === 'shot_list') && (
-              <div className="mt-6">
+              onToggle={toggleSelect} />
+            
+            {templates.some((t) => t.template_type === 'shot_list') &&
+            <div className="mt-6">
                 <div className="flex items-center gap-3 mb-4">
                   <div className="h-px flex-1 bg-border" />
                   <span className="font-dm text-[10px] uppercase tracking-[0.15em] text-muted-foreground flex items-center gap-1.5">
@@ -412,16 +412,16 @@ export default function Home() {
                   <div className="h-px flex-1 bg-border" />
                 </div>
                 <ShotListGrid
-                  templates={templates}
-                  search={search}
-                  onDelete={(tmpl) => deleteMutation.mutate(tmpl.id)}
-                  onRename={(tmpl) => setRenaming(tmpl)}
-                  selectMode={selectMode}
-                  selected={selected}
-                  onToggle={toggleSelect}
-                />
+                templates={templates}
+                search={search}
+                onDelete={(tmpl) => deleteMutation.mutate(tmpl.id)}
+                onRename={(tmpl) => setRenaming(tmpl)}
+                selectMode={selectMode}
+                selected={selected}
+                onToggle={toggleSelect} />
+              
               </div>
-            )}
+            }
           </>
 
           }
@@ -448,10 +448,10 @@ export default function Home() {
       <AddPhotoToGalleryFlow open={showAddPhotoFlow} onOpenChange={setShowAddPhotoFlow} />
 
       <UpgradeModal
-        open={showUpgrade}
-        onOpenChange={setShowUpgrade}
-        reason={`Free accounts are limited to ${FREE_GALLERY_LIMIT} galleries. Upgrade to Pro for unlimited galleries and photos.`}
-      />
+          open={showUpgrade}
+          onOpenChange={setShowUpgrade}
+          reason={`Free accounts are limited to ${FREE_GALLERY_LIMIT} galleries. Upgrade to Pro for unlimited galleries and photos.`} />
+        
 
       <CreateTemplateDialog
           open={showCreate}
