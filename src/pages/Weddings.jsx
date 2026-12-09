@@ -41,7 +41,7 @@ export default function Weddings() {
       <div className="min-h-screen bg-background">
         {/* Header */}
         <div className="px-5 pb-3 flex items-center justify-between" style={{ paddingTop: 'max(1rem, env(safe-area-inset-top))' }}>
-          <h1 className="font-vina text-4xl uppercase tracking-widest text-primary">Weddings</h1>
+          <h1 className="font-vina text-4xl uppercase tracking-widest text-primary">Sessions</h1>
           <button
             onClick={() => setShowCreate(true)}
             className="w-11 h-11 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-md hover:bg-primary/90 transition-colors"

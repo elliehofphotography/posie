@@ -4,7 +4,7 @@ import { Home, Compass, Store, FolderHeart } from 'lucide-react';
 
 export const TAB_ROOTS = [
   { path: '/Home', icon: Home, label: 'Home' },
-  { path: '/Weddings', icon: FolderHeart, label: 'Weddings' },
+  { path: '/Weddings', icon: FolderHeart, label: 'Sessions' },
   { path: '/Discover', icon: Compass, label: 'Discover' },
   { path: '/Marketplace', icon: Store, label: 'Market' },
 ];
